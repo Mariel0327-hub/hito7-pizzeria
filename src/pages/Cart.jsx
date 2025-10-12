@@ -1,62 +1,65 @@
-import { useMemo, useState } from "react";
-import { pizzaCart } from "../assets/pizzas"; // o "../data/pizzas" según tu proyecto
+import { useCart } from "../context/CartContext.jsx";
+
+const clp = (n) => new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" }).format(n);
 
 export default function Cart() {
-  const [cart, setCart] = useState(pizzaCart);
+  const { cart, increment, decrement, removeFromCart, total } = useCart();
 
-  const inc = (id) => {
-    setCart(prev =>
-      prev.map(p => (p.id === id ? { ...p, count: p.count + 1 } : p))
+  if (!cart.length) {
+    return (
+      <section className="container my-4">
+        <h2>Tu carrito está vacío</h2>
+      </section>
     );
-  };
-
-  const dec = (id) => {
-    setCart(prev =>
-      prev
-        .map(p => (p.id === id ? { ...p, count: p.count - 1 } : p))
-        .filter(p => p.count > 0)
-    );
-  };
-
-  const total = useMemo(
-    () => cart.reduce((acc, p) => acc + p.price * p.count, 0),
-    [cart]
-  );
-
-  if (cart.length === 0) {
-    return <div className="state">Tu carro está vacío</div>;
   }
 
   return (
-    <section className="cart">
-      <h2>Carro de compras</h2>
+    <section className="container my-4">
+      <h2 className="mb-3">Carrito</h2>
 
-      <ul className="cart_list">
+      <ul className="list-group mb-3">
         {cart.map((p) => (
-          <li key={p.id} className="cart_item">
-            <img src={p.img} alt={p.name} width={64} />
-            <div className="cart_meta">
-              <h4>{p.name}</h4>
-              <span>${p.price.toLocaleString("es-CL")} c/u</span>
+          <li key={p.id} className="list-group-item d-flex align-items-center gap-3">
+            <img src={p.img} alt={p.name} width={64} height={64} style={{ objectFit: "cover" }} />
+
+            <div className="me-auto">
+              <strong>{p.name}</strong>
+              <div className="text-muted small">{clp(p.price)} c/u</div>
             </div>
 
-            <div className="qty">
-              <button onClick={() => dec(p.id)} aria-label="Disminuir">-</button>
-              <span>{p.count}</span>
-              <button onClick={() => inc(p.id)} aria-label="Aumentar">+</button>
+            <div className="d-flex align-items-center gap-2">
+              <button
+                className="btn btn-outline-secondary btn-sm"
+                onClick={() => decrement(p.id)}
+                aria-label={`Disminuir ${p.name}`}
+              >
+                -
+              </button>
+              <span className="px-2">{p.qty}</span>
+              <button
+                className="btn btn-outline-secondary btn-sm"
+                onClick={() => increment(p.id)}
+                aria-label={`Aumentar ${p.name}`}
+              >
+                +
+              </button>
             </div>
 
-            <div className="cart_subtotal">
-              ${(p.price * p.count).toLocaleString("es-CL")}
-            </div>
+            <div className="ms-3 fw-semibold">{clp(p.price * p.qty)}</div>
+
+            <button
+              className="btn btn-outline-danger btn-sm ms-3"
+              onClick={() => removeFromCart(p.id)}
+              aria-label={`Quitar ${p.name}`}
+            >
+              Eliminar
+            </button>
           </li>
         ))}
       </ul>
 
       <hr />
-      <div className="cart_total">
-        <strong>Total:</strong> ${total.toLocaleString("es-CL")}
-      </div>
+      <h3>Total: {clp(total)}</h3>
     </section>
   );
 }

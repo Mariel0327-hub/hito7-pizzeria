@@ -1,8 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
+import { useCart } from "../context/CartContext.jsx";
+
+const clp = (n) => new Intl.NumberFormat("es-CL", { style: "currency", currency: "CLP" }).format(n);
 
 export default function Navbar() {
   const navigate = useNavigate();
-  const total = 0; // por ahora estático (Hito 5)
+  const { total } = useCart();
 
   return (
     <nav style={{ display: "flex", gap: "1rem", padding: "1rem", borderBottom: "1px solid #ddd" }}>
@@ -10,7 +13,7 @@ export default function Navbar() {
       <Link to="/register">Register</Link>
       <Link to="/login">Login</Link>
       <Link to="/profile">Profile</Link>
-      <button onClick={() => navigate("/cart")}>🛒 Total: ${total}</button>
+      <button onClick={() => navigate("/cart")} aria-label="Ir al carrito">🛒 Total: {clp(total)}</button>
     </nav>
   );
 }
