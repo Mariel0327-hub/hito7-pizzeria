@@ -17,3 +17,4 @@ If you are developing a production application, we recommend using TypeScript wi
 # hito4-pizzeria
 # hito4-pizzeria
 # hito5-pizzeria
+# hito6-pizzeria
