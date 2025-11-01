@@ -1,30 +1,44 @@
 import { Routes, Route, Navigate } from "react-router-dom";
-import Navbar from "./pages/Navbar.jsx";
-
-import Home from "./pages/Home.jsx";
-import Register from "./pages/Register.jsx";
-import Login from "./pages/Login.jsx";
-import Cart from "./pages/Cart.jsx";
-import Pizza from "./pages/Pizza.jsx";
-import Profile from "./pages/Profile.jsx";
-import NotFound from "./pages/NotFound.jsx";
+import Navbar from "./components/Navbar";
+import Home from "./pages/Home";
+import Cart from "./pages/Cart";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Profile from "./pages/Profile";
+import Pizza from "./pages/Pizza";
+import ProtectedRoute from "./components/ProtectedRoute";
+import { useUser } from "./context/UserContext";
 
 export default function App() {
+  const { token } = useUser();
+
   return (
     <>
       <Navbar />
-      <main style={{ padding: "1rem" }}>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/pizza/p001" element={<Pizza />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/404" element={<NotFound />} />
-          <Route path="*" element={<Navigate to="/404" replace />} />
-        </Routes>
-      </main>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/cart" element={<Cart />} />
+
+        {/* Bloquear login/register si token === true (redirige al Home) */}
+        <Route path="/login" element={token ? <Navigate to="/" replace /> : <Login />} />
+        <Route path="/register" element={token ? <Navigate to="/" replace /> : <Register />} />
+
+        {/* Detalle de pizza con useParams */}
+        <Route path="/pizza/:id" element={<Pizza />} />
+
+        {/* Ruta protegida */}
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <Profile />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Fallback */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
     </>
   );
 }

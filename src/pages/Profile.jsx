@@ -1,10 +1,8 @@
 export default function Profile() {
-  const email = "usuario@ejemplo.com";
   return (
-    <section>
-      <h1>Perfil</h1>
-      <p>Email: {email}</p>
-      <button onClick={() => alert("Cerrar sesión (Hito 5)")}>Cerrar sesión</button>
-    </section>
+    <div className="container">
+      <h1>Mi perfil</h1>
+      <p>Contenido visible solo si el token está activo.</p>
+    </div>
   );
 }
